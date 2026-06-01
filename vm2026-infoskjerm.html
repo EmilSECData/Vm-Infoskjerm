@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>VM 2026 – Infoskjerm</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1f0e; }
+
+  .scale-wrap { transform-origin: top left; display: block; width: 1920px; }
+
+  .screen {
+    width: 1920px;
+    height: 1080px;
+    background: #0b1f0e;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bg-deco { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bg-circle { position: absolute; border-radius: 50%; opacity: 0.15; }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 1080px;
+    padding: 44px 80px 36px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    margin-bottom: 36px;
+  }
+
+  .vm-brand { display: flex; align-items: center; gap: 22px; }
+  .trophy-icon {
+    width: 72px; height: 72px;
+    background: #f7c948;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-top { font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #7ecb8a; font-weight: 500; }
+  .brand-main { font-size: 52px; font-weight: 500; color: #f0faf2; line-height: 1.05; }
+
+  .live-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(126,203,138,0.15);
+    border: 1px solid rgba(126,203,138,0.4);
+    border-radius: 100px;
+    padding: 10px 28px;
+    font-size: 17px; color: #7ecb8a;
+    letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .live-dot { width: 10px; height: 10px; background: #7ecb8a; border-radius: 50%; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+
+  .clock-display { text-align: right; }
+  .clock-time { font-size: 52px; font-weight: 500; color: #f0faf2; font-variant-numeric: tabular-nums; }
+  .clock-date { font-size: 18px; color: #4d8f5c; margin-top: 4px; }
+
+  .middle-section {
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr;
+    flex: 1;
+    margin-bottom: 36px;
+    min-height: 0;
+  }
+
+  .divider { background: rgba(126,203,138,0.15); }
+
+  .cd-block { padding: 0 56px; display: flex; flex-direction: column; justify-content: center; }
+
+  .cd-label { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: #4d8f5c; margin-bottom: 12px; }
+
+  .cd-match { font-size: 28px; font-weight: 500; margin-bottom: 28px; line-height: 1.2; }
+  .cd-match.vm-color { color: #f7c948; }
+  .cd-match.norge-color { color: #ff8c8c; }
+
+  .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+
+  .cd-box { border-radius: 20px; padding: 24px 10px 18px; text-align: center; }
+  .cd-box.vm-box { background: rgba(247,201,72,0.1); border: 1.5px solid rgba(247,201,72,0.35); }
+  .cd-box.norge-box { background: rgba(255,107,107,0.1); border: 1.5px solid rgba(255,107,107,0.35); }
+
+  .cd-num { font-size: 96px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+  .vm-box .cd-num { color: #f7c948; }
+  .norge-box .cd-num { color: #ff8c8c; }
+
+  .cd-unit { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 8px; }
+  .vm-box .cd-unit { color: rgba(247,201,72,0.55); }
+  .norge-box .cd-unit { color: rgba(255,140,140,0.55); }
+
+  .cd-sub { font-size: 17px; color: #4d8f5c; }
+  .cd-sub strong { color: #7ecb8a; font-weight: 500; }
+
+  .bottom-section { flex-shrink: 0; }
+
+  .games-label { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #4d8f5c; margin-bottom: 16px; text-align: center; }
+
+  .games-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+  .game-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(126,203,138,0.13);
+    border-radius: 20px;
+    padding: 22px 30px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 24px;
+  }
+  .game-card.is-next { background: rgba(255,107,107,0.09); border-color: rgba(255,107,107,0.45); }
+  .game-card.is-past { opacity: 0.38; }
+
+  .game-date { text-align: center; min-width: 64px; }
+  .game-day { font-size: 52px; font-weight: 500; color: #f0faf2; line-height: 1; }
+  .game-mon { font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: #4d8f5c; margin-top: 2px; }
+
+  .next-tag {
+    display: inline-block;
+    background: rgba(255,107,107,0.2); color: #ff8c8c;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 100px; margin-bottom: 7px;
+  }
+  .game-vs { font-size: 26px; font-weight: 500; color: #f0faf2; }
+  .game-venue { font-size: 15px; color: #4d8f5c; margin-top: 5px; }
+  .game-cd { font-size: 15px; color: #ff8c8c; margin-top: 6px; }
+
+  .game-right { text-align: right; }
+  .game-time { font-size: 34px; font-weight: 500; color: #7ecb8a; }
+  .game-tv { font-size: 15px; color: #4d8f5c; margin-top: 5px; }
+
+  .group-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 40px; margin-top: 20px; padding-top: 18px;
+    border-top: 1px solid rgba(126,203,138,0.1);
+  }
+  .group-tag { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #4d8f5c; }
+  .group-teams { display: flex; gap: 32px; }
+  .group-team { font-size: 19px; font-weight: 500; color: #7ecb8a; }
+  .group-team.norge-team { color: #ff8c8c; }
+</style>
+</head>
+<body>
+
+<div class="scale-wrap" id="scaleWrap">
+<div class="screen">
+
+  <div class="bg-deco">
+    <div class="bg-circle" style="width:800px;height:800px;background:#1a6b2a;top:-280px;right:-180px;"></div>
+    <div class="bg-circle" style="width:600px;height:600px;background:#f7c948;bottom:-250px;left:-150px;"></div>
+    <div class="bg-circle" style="width:380px;height:380px;background:#ff6b6b;bottom:60px;right:340px;"></div>
+    <div class="bg-circle" style="width:260px;height:260px;background:#7ecb8a;top:180px;left:700px;opacity:0.08;"></div>
+  </div>
+
+  <div class="wrap">
+
+    <div class="top-bar">
+      <div class="vm-brand">
+        <div class="trophy-icon">
+          <i class="ti ti-trophy" style="font-size:36px;color:#7a5c00;"></i>
+        </div>
+        <div>
+          <div class="brand-top">FIFA World Cup</div>
+          <div class="brand-main">VM i fotball 2026</div>
+        </div>
+      </div>
+      <div class="live-pill"><span class="live-dot"></span>Live</div>
+      <div class="clock-display">
+        <div class="clock-time" id="clock">--:--:--</div>
+        <div class="clock-date" id="clock-date"></div>
+      </div>
+    </div>
+
+    <div class="middle-section">
+      <div class="cd-block">
+        <div class="cd-label">Til første VM-kamp</div>
+        <div class="cd-match vm-color">Mexico – Sør-Afrika &nbsp;·&nbsp; 11. juni &nbsp;·&nbsp; Mexico City</div>
+        <div class="cd-grid">
+          <div class="cd-box vm-box"><div class="cd-num" id="vm-d">--</div><div class="cd-unit">dager</div></div>
+          <div class="cd-box vm-box"><div class="cd-num" id="vm-h">--</div><div class="cd-unit">timer</div></div>
+          <div class="cd-box vm-box"><div class="cd-num" id="vm-m">--</div><div class="cd-unit">min</div></div>
+          <div class="cd-box vm-box"><div class="cd-num" id="vm-s">--</div><div class="cd-unit">sek</div></div>
+        </div>
+        <div class="cd-sub">11. juni kl. <strong>21:00</strong> norsk tid &nbsp;·&nbsp; TV 2</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="cd-block">
+        <div class="cd-label">Til Norges neste kamp</div>
+        <div class="cd-match norge-color" id="no-match-label">🇮🇶 Irak – Norge 🇳🇴</div>
+        <div class="cd-grid">
+          <div class="cd-box norge-box"><div class="cd-num" id="no-d">--</div><div class="cd-unit">dager</div></div>
+          <div class="cd-box norge-box"><div class="cd-num" id="no-h">--</div><div class="cd-unit">timer</div></div>
+          <div class="cd-box norge-box"><div class="cd-num" id="no-m">--</div><div class="cd-unit">min</div></div>
+          <div class="cd-box norge-box"><div class="cd-num" id="no-s">--</div><div class="cd-unit">sek</div></div>
+        </div>
+        <div class="cd-sub" id="no-sub">17. juni kl. <strong>00:00</strong> norsk tid &nbsp;·&nbsp; TV 2</div>
+      </div>
+    </div>
+
+    <div class="bottom-section">
+      <div class="games-label">Norges kamper i gruppespillet</div>
+      <div class="games-row" id="games-row"></div>
+      <div class="group-bar">
+        <div class="group-tag">Gruppe I</div>
+        <div class="group-teams">
+          <div class="group-team norge-team">🇳🇴 Norge</div>
+          <div class="group-team">🇮🇶 Irak</div>
+          <div class="group-team">🇸🇳 Senegal</div>
+          <div class="group-team">🇫🇷 Frankrike</div>
+        </div>
+        <div class="group-tag">USA · Canada · Mexico &nbsp;·&nbsp; 11. juni – 19. juli</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const games = [
+  { label:"Irak – Norge", f1:"🇮🇶", f2:"🇳🇴", date:new Date("2026-06-17T00:00:00+02:00"), day:"17", mon:"jun", venue:"Gillette Stadium, Boston", tv:"TV 2", time:"00:00" },
+  { label:"Norge – Senegal", f1:"🇳🇴", f2:"🇸🇳", date:new Date("2026-06-23T02:00:00+02:00"), day:"23", mon:"jun", venue:"MetLife Stadium, New York", tv:"NRK1", time:"02:00" },
+  { label:"Norge – Frankrike", f1:"🇳🇴", f2:"🇫🇷", date:new Date("2026-06-26T21:00:00+02:00"), day:"26", mon:"jun", venue:"Gillette Stadium, Boston", tv:"NRK1", time:"21:00" }
+];
+const vmOpen = new Date("2026-06-11T21:00:00+02:00");
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function diff(t,n){ const ms=t-n; if(ms<=0)return null; const s=Math.floor(ms/1000); return{d:Math.floor(s/86400),h:Math.floor((s%86400)/3600),m:Math.floor((s%3600)/60),s:s%60}; }
+function setCD(p,r){ ["d","h","m","s"].forEach(u=>{ document.getElementById(p+"-"+u).textContent=r?pad(r[u]):"00"; }); }
+function nextGame(now){ return games.find(g=>g.date>now)||null; }
+function cdText(g,now){ const r=diff(g.date,now); if(!r)return"Ferdig"; if(r.d>0)return r.d+"d "+pad(r.h)+"t igjen"; if(r.h>0)return pad(r.h)+"t "+pad(r.m)+"m igjen"; return pad(r.m)+"m "+pad(r.s)+"s igjen"; }
+
+function renderGames(now){
+  const ng=nextGame(now);
+  const row=document.getElementById("games-row");
+  row.innerHTML="";
+  games.forEach(g=>{
+    const isNext=ng&&g.label===ng.label;
+    const isPast=g.date<=now;
+    const c=document.createElement("div");
+    c.className="game-card"+(isNext?" is-next":"")+(isPast?" is-past":"");
+    c.innerHTML=`<div class="game-date"><div class="game-day">${g.day}</div><div class="game-mon">${g.mon}</div></div>
+      <div class="game-info">
+        ${isNext?'<div class="next-tag">Neste kamp</div>':''}
+        <div class="game-vs">${g.f1} ${g.label} ${g.f2}</div>
+        <div class="game-venue">${g.venue}</div>
+        <div class="game-cd">${isPast?"Ferdig":cdText(g,now)}</div>
+      </div>
+      <div class="game-right"><div class="game-time">${g.time}</div><div class="game-tv">${g.tv}</div></div>`;
+    row.appendChild(c);
+  });
+}
+
+function scaleTo1080(){
+  const wrap=document.getElementById("scaleWrap");
+  const scale=window.innerWidth/1920;
+  wrap.style.transform="scale("+scale+")";
+  document.body.style.height=Math.round(1080*scale)+"px";
+}
+
+function update(){
+  const now=new Date();
+  setCD("vm",diff(vmOpen,now));
+  const ng=nextGame(now);
+  if(ng){
+    document.getElementById("no-match-label").textContent=ng.f1+" "+ng.label+" "+ng.f2;
+    document.getElementById("no-sub").innerHTML=ng.day+". jun kl. <strong>"+ng.time+"</strong> norsk tid &nbsp;·&nbsp; "+ng.tv;
+    setCD("no",diff(ng.date,now));
+  } else {
+    document.getElementById("no-match-label").textContent="Alle kamper spilt";
+    setCD("no",null);
+  }
+  renderGames(now);
+  document.getElementById("clock").textContent=now.toLocaleTimeString("nb-NO");
+  document.getElementById("clock-date").textContent=now.toLocaleDateString("nb-NO",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+}
+
+scaleTo1080();
+window.addEventListener("resize",scaleTo1080);
+update();
+setInterval(update,1000);
+</script>
+</body>
+</html>
